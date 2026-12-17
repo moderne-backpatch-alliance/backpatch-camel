@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 4.0.6.1-backpatch-00001
+release: 4.0.6.1-backpatch-00002
 baseline: v4.0.6+backpatch.baseline
 fixes:
   - cve: CVE-2026-46592
@@ -17,12 +17,11 @@ fixes:
       - org.apache.camel:camel-cxf-spring-rest
       - org.apache.camel:camel-endpointdsl
       - org.apache.camel:camel-catalog
-    note: "New in this release; ported onto 4.0.6; fixed at 4.0.6.1-backpatch-00001 (backpatch-camel@434948ac3438..30d537d13a14). The cxf and cxfrs producers select the operation from the headers `CamelCxfOperationName` and `CamelCxfOperationNamespace`, the new values of `CxfConstants.OPERATION_NAME` and `CxfConstants.OPERATION_NAMESPACE`, and no longer read `operationName` or `operationNamespace`; the consumers set the new names too. If your application sets or reads these headers by their former literal names, or was compiled against the earlier `CxfConstants`, whose values the compiler copies into your classes, the former headers no longer select the operation: a cxf producer logs a WARN once and invokes the `defaultOperationName` operation or the first operation CXF returns, and a cxfrs producer with the proxy client API fails with a `NoSuchMethodException` that names `CamelCxfOperationName`. Use the new names or the constants and recompile; a cxfrs simple binding route that dispatches on `${header.operationName}` must use `${header.CamelCxfOperationName}`, and the endpoint DSL header methods `operationName()` and `operationNamespace()` are now `cxfOperationName()` and `cxfOperationNamespace()`. The former names are filtered and not sent to the service. This release does not include upstream's camel-jms change that drops inbound Camel headers (CAMEL-21221): a JMS message that carries a `CamelCxfOperationName` property can still select the operation of a route from a `jms:` endpoint to a `cxf:` endpoint."
+    note: Carried from 4.0.6.1-backpatch-00001; ported onto 4.0.6; fixed at 4.0.6.1-backpatch-00001 (backpatch-camel@434948ac3438..30d537d13a14). Affects you if your cxf or cxfrs routes use `operationName` or `operationNamespace`, as a header, through `CxfConstants` or in the endpoint DSL. The cxf and cxfrs components now use the headers `CamelCxfOperationName` and `CamelCxfOperationNamespace` in place of `operationName` and `operationNamespace` (CVE-2026-46592). If your routes set or read the old names, change them, for example `${header.operationName}` to `${header.CamelCxfOperationName}`. If your code uses the constants in `CxfConstants`, recompile it, because the compiler copied the old values into your classes. With an old name, a cxf producer logs a warning once and calls the default or first operation, which can be the wrong one. A cxfrs producer that uses the proxy client fails with a `NoSuchMethodException`. In the endpoint DSL, `operationName()` and `operationNamespace()` are now `cxfOperationName()` and `cxfOperationNamespace()`.
 tests:
-  commit: 30d537d13a146a3326fa4e61fde116e28b6d1b20
-  command: mvn -B -T1 -pl components/camel-cxf/camel-cxf-common,components/camel-cxf/camel-cxf-transport,components/camel-cxf/camel-cxf-soap,components/camel-cxf/camel-cxf-rest,components/camel-cxf/camel-cxf-spring-soap,components/camel-cxf/camel-cxf-spring-rest,dsl/camel-endpointdsl,catalog/camel-catalog -Dmaven.test.failure.ignore=true clean test
-  runtime: openjdk version 17.0.16 2025-07-15 LTS, Apache Maven 3.9.16
-  report: camel-cxf-common-4.0.6.1-backpatch-00001-tests.zip
-  report_sha256: 676088ae0d439d0e18979fc6ccabff457e96fc7ef7a3666f1275e8e5a8ff2f5c
+  commit: a4b30846d4dd0c8d7da2efccdbd683a23e294747
+  command: none in this repository
+  runtime: none, no build or test ran for this release
+  report: carried, see the evidence of the release named in the note
   result: pass
-  note: 1320 tests at the patch commit, 5 of them skipped by the suite, 0 failed, 0 errors.
+  note: "this release is a tooling update, it carries no new fix, nothing ran here; its test provenance is tooling-2026-12-17-camel-4.0: a tooling update of moderne-backpatch-alliance/backpatch-camel at v4.0.6.1-backpatch-00001, whose .backpatch/patch-evidence.yaml says what ran"
